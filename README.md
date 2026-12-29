@@ -4,15 +4,38 @@ This tool compares an archive of an MP3 and M4A library (on another disk) with t
 
 The check is one-way. A file that exists only on the Mac is not listed. Nothing is copied, deleted, or retagged. Both folders are read only.
 
-You do not need Cursor Desktop to read this. The code is ordinary Python. Open it in any editor.
+You do not need Cursor Desktop to read this. The code is ordinary Python. Open it in VS Code or any other editor.
 
 Read it in this order:
 
-1. `mp3missing/compare.py` — how two files count as the same recording, and how the list is sorted
-2. `mp3missing/scan.py` — how a folder is walked and how duration and bitrate are read
-3. `mp3missing/id3text.py` — where the archive artist and album labels come from
-4. `mp3missing/cli.py` — the arguments and the printed report
-5. `tests/` — small generated MP3s that lock the matching rules
+1. `mp3missing/structure.py` — how the archive folder layout is analysed
+2. `mp3missing/compare.py` — how two files count as the same recording, and how the list is sorted
+3. `mp3missing/scan.py` — how a folder is walked and how duration and bitrate are read
+4. `mp3missing/id3text.py` — where the archive artist and album labels come from
+5. `mp3missing/cli.py` — the arguments and the printed report
+6. `tests/` — small generated MP3s that lock the matching rules
+
+## Open the project in VS Code
+
+1. Install [VS Code](https://code.visualstudio.com/) and the Python extension.
+2. In VS Code: **Clone Git Repository**, then paste `https://github.com/AlanCondit/mp3missing.git`.
+3. Open the cloned folder.
+4. Create a virtual environment and install dependencies (see **Compare the archive with the live library** below).
+5. Select that `.venv` interpreter: Command Palette → **Python: Select Interpreter**.
+
+## Analyse the archive structure
+
+Start here. This first command walks the archive disk and reports how the folders are laid out. It reads file and folder names only. It does not open MP3 headers, and it does not look at the live library.
+
+The usual layout is `Artist / Album / track.mp3`. The report counts that layout, and it lists audio files that sit somewhere else: loose files in the archive root, tracks directly under an artist folder, or extra nested folders such as `CD1`.
+
+```bash
+cd /path/to/this/project
+source .venv/bin/activate
+python -m mp3missing.structure "/Volumes/HD/Music"
+```
+
+In VS Code you can also open `mp3missing/structure.py` and run it, after putting the archive path in the terminal.
 
 ## How matching works
 
@@ -46,7 +69,7 @@ The average bitrate is rounded to the nearest integer kbps. A one-kbps differenc
 
 About 12,000 files stays a directory walk plus a header read per file. Cover art is skipped rather than loaded. Samples are not decoded.
 
-## Run it on a Mac
+## Compare the archive with the live library
 
 Python 3.11 or newer. Mount the archive disk, then point the tool at the two folders that contain the MP3s (it walks subfolders).
 
